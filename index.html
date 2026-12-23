@@ -1,0 +1,1855 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Instagram Wrapped</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+      :root{
+        color-scheme: light dark;
+        --bg:#faf6ff; --bg2:#f1e9ff; --card:#ffffff; --card2:#f6f0ff;
+        --ink:#22103d; --muted:#6f5b8f; --line:#e3d5f7;
+        --pink:#d62976; --orange:#fa7e1e; --violet:#962fbf; --blue:#4f5bd5; --yellow:#f5b301;
+        --grad:linear-gradient(100deg,#feda75 0%,#fa7e1e 28%,#d62976 55%,#962fbf 80%,#4f5bd5 100%);
+        --shadow:0 18px 50px rgba(80,20,140,.16);
+        --radius:22px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#120722; --bg2:#1a0b33; --card:#1e0f3a; --card2:#27134a;
+          --ink:#f6efff; --muted:#b9a3dd; --line:#3a2166;
+          --shadow:0 18px 50px rgba(0,0,0,.45);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth;overflow-x:clip}
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:16px; line-height:1.5;
+        padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+        overflow-x:clip;
+      }
+      button,select,input{font:inherit}
+      button{min-height:40px;cursor:pointer}
+      :focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:8px}
+      .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+      .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+      /* ---------- hero / upload ---------- */
+      .hero{position:relative;padding:34px 0 8px}
+      .hero::before{
+        content:"";position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:100vw;height:420px;pointer-events:none;
+        background:
+          radial-gradient(420px 260px at 12% 20%,rgba(250,126,30,.28),transparent 65%),
+          radial-gradient(460px 300px at 85% 10%,rgba(214,41,118,.26),transparent 65%),
+          radial-gradient(520px 320px at 55% 0%,rgba(150,47,191,.22),transparent 65%);
+      }
+      .hero>*{position:relative}
+      .kicker{
+        display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;
+        font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+      }
+      .kicker::before{content:"";width:26px;height:3px;border-radius:2px;background:var(--grad)}
+      h1{
+        margin:10px 0 6px;font-size:clamp(42px,8.5vw,84px);line-height:.98;font-weight:850;
+        font-stretch:118%;letter-spacing:-.01em;text-wrap:balance;
+      }
+      h1 .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .lede{margin:0;max-width:640px;font-size:clamp(16px,2.4vw,19px);color:var(--muted)}
+      .lede strong{color:var(--ink)}
+
+      .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin:26px 0 40px;align-items:start}
+      @media (max-width:820px){.grid{grid-template-columns:1fr}}
+
+      .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+      .upload-card{padding:22px}
+      .dropzone{
+        border:2.5px dashed var(--line);border-radius:18px;padding:34px 20px;text-align:center;
+        transition:border-color .15s,background .15s;background:var(--card2);
+      }
+      .dropzone.drag{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 8%,var(--card2))}
+      .dropzone svg{width:52px;height:52px}
+      .dropzone h2{margin:10px 0 4px;font-size:22px;font-weight:800;font-stretch:112%}
+      .dropzone p{margin:0 auto 16px;color:var(--muted);max-width:420px;font-size:14.5px}
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;
+        padding:11px 22px;font-weight:750;font-size:15px;text-decoration:none;min-height:44px;
+        transition:transform .12s,filter .12s;
+      }
+      .btn:active{transform:scale(.97)}
+      .btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 26px rgba(214,41,118,.35)}
+      .btn-primary:hover{filter:brightness(1.07)}
+      .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+      .btn-ghost:hover{border-color:var(--pink);color:var(--pink)}
+      /* The real file input sits invisibly on top of its button label, so a
+         tap lands directly on the input. Programmatic .click() on a
+         display:none input often never opens the picker in phone webviews. */
+      .file-btn{position:relative;cursor:pointer}
+      .file-input{
+        position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;
+        opacity:0;cursor:pointer;font-size:0;
+      }
+      .file-btn:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+      .dropzone{cursor:pointer}
+      .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+      .privacy-note{
+        display:flex;gap:9px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:14px;
+        background:color-mix(in srgb,var(--violet) 9%,var(--card));font-size:13.5px;color:var(--muted);
+      }
+      .privacy-note svg{flex:none;width:18px;height:18px;margin-top:2px}
+      .privacy-note strong{color:var(--ink)}
+
+      .progress-wrap{display:none;margin-top:18px}
+      .progress-wrap.on{display:block}
+      .progress-track{height:12px;border-radius:99px;background:var(--bg2);overflow:hidden;border:1px solid var(--line)}
+      .progress-bar{height:100%;width:0%;border-radius:99px;background:var(--grad);transition:width .2s}
+      .progress-text{margin-top:8px;font-size:13px;color:var(--muted);font-family:"JetBrains Mono",monospace;word-break:break-all}
+      .error-box{
+        display:none;margin-top:16px;padding:14px 16px;border-radius:14px;font-size:14.5px;
+        background:color-mix(in srgb,#e11d48 10%,var(--card));border:1px solid color-mix(in srgb,#e11d48 45%,var(--line));
+      }
+      .error-box.on{display:block}
+
+      .steps-card{padding:22px}
+      .steps-card h2{margin:0 0 4px;font-size:20px;font-weight:800;font-stretch:112%}
+      .steps-card .sub{margin:0 0 14px;color:var(--muted);font-size:14px}
+      ol.steps{margin:0;padding:0;list-style:none;counter-reset:step}
+      ol.steps li{
+        counter-increment:step;position:relative;padding:9px 0 9px 44px;border-top:1px dashed var(--line);
+        font-size:14.5px;
+      }
+      ol.steps li:first-child{border-top:0}
+      ol.steps li::before{
+        content:counter(step);position:absolute;left:0;top:8px;width:30px;height:30px;border-radius:50%;
+        display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:var(--grad);
+      }
+      ol.steps b{font-weight:750}
+      .pill{
+        display:inline-block;padding:1px 9px;border-radius:99px;font-size:12.5px;font-weight:700;
+        background:color-mix(in srgb,var(--pink) 14%,var(--card));color:var(--pink);vertical-align:1px;
+      }
+      .time-note{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card2);font-size:13.5px;color:var(--muted)}
+      .time-note strong{color:var(--ink)}
+
+      .what-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 48px}
+      @media (max-width:820px){.what-grid{grid-template-columns:repeat(2,1fr)}}
+      .what{padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+      .what .big{font-size:26px;font-weight:850;font-stretch:115%;line-height:1.1}
+      .what .lbl{font-size:13px;color:var(--muted);margin-top:3px}
+      .what:nth-child(1) .big{color:var(--orange)} .what:nth-child(2) .big{color:var(--pink)}
+      .what:nth-child(3) .big{color:var(--violet)} .what:nth-child(4) .big{color:var(--blue)}
+
+      /* ---------- results ---------- */
+      #results{display:none;padding:26px 0 60px}
+      #results.on{display:block}
+      .res-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+      .res-head h2{margin:0;font-size:clamp(26px,4.5vw,38px);font-weight:850;font-stretch:115%;line-height:1.05}
+      .res-head .who{color:var(--muted);font-size:14px;margin-top:2px}
+      .res-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+      select.year{
+        min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);
+        color:var(--ink);padding:8px 36px 8px 16px;font-weight:700;cursor:pointer;
+      }
+      .found-row{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+      .found-chip{
+        font-size:12.5px;font-weight:650;padding:5px 11px;border-radius:99px;border:1px solid var(--line);
+        background:var(--card);color:var(--muted);display:inline-flex;gap:6px;align-items:center;
+      }
+      .found-chip.ok{color:var(--ink)}
+      .found-chip.ok::before{content:"✓";color:#16a34a;font-weight:900}
+      .found-chip.miss::before{content:"—";opacity:.6}
+
+      /* story deck */
+      .deck{position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:16/10;background:#1a0b33}
+      @media (max-width:640px){.deck{aspect-ratio:4/5}}
+      .slides{display:flex;height:100%;transition:transform .45s cubic-bezier(.22,.9,.28,1)}
+      @media (prefers-reduced-motion:reduce){.slides{transition:none} html{scroll-behavior:auto}}
+      .slide{
+        flex:0 0 100%;height:100%;position:relative;overflow:hidden;color:#fff;
+        padding:52px clamp(22px,6vw,64px) 74px;display:flex;flex-direction:column;justify-content:center;
+      }
+      .slide .ghost{
+        position:absolute;right:-10px;bottom:-46px;font-size:clamp(150px,30vw,300px);font-weight:900;
+        font-stretch:120%;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.20);
+        pointer-events:none;user-select:none;white-space:nowrap;
+      }
+      .slide .s-kicker{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+      .slide h3{margin:8px 0 0;font-size:clamp(30px,6vw,54px);font-weight:850;font-stretch:116%;line-height:1.04;text-wrap:balance;max-width:14ch}
+      .slide .mega{font-size:clamp(64px,14vw,138px);font-weight:900;font-stretch:120%;line-height:.95;letter-spacing:-.01em;margin:6px 0 2px}
+      .slide .mega small{font-size:.32em;font-weight:800;letter-spacing:.02em}
+      .slide p.lead{margin:10px 0 0;font-size:clamp(16px,2.6vw,21px);max-width:34ch;line-height:1.45}
+      .slide .sub-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+      .slide .sub-stat{
+        background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(4px);
+        border-radius:16px;padding:10px 16px;min-width:118px;
+      }
+      .slide .sub-stat .v{font-size:24px;font-weight:850;line-height:1.1}
+      .slide .sub-stat .k{font-size:12px;opacity:.85}
+      .slide .fine{margin-top:16px;font-size:12.5px;opacity:.75;max-width:52ch}
+      .g1{background:linear-gradient(135deg,#3b0764,#962fbf 45%,#d62976)}
+      .g2{background:linear-gradient(135deg,#7c2d12,#fa7e1e 55%,#d62976)}
+      .g3{background:linear-gradient(135deg,#111827,#4f5bd5 55%,#962fbf)}
+      .g4{background:linear-gradient(135deg,#500724,#d62976 55%,#fa7e1e)}
+      .g5{background:linear-gradient(135deg,#042f2e,#0d9488 55%,#4f5bd5)}
+      .g6{background:linear-gradient(135deg,#1e1b4b,#7c3aed 55%,#db2777)}
+      .g7{background:linear-gradient(135deg,#451a03,#b45309 50%,#d62976)}
+      .g8{background:linear-gradient(135deg,#082f49,#0369a1 55%,#962fbf)}
+      .g9{background:linear-gradient(120deg,#feda75,#fa7e1e 30%,#d62976 58%,#962fbf 82%,#4f5bd5)}
+      .deck-progress{
+        position:absolute;top:14px;left:16px;right:16px;display:flex;gap:5px;z-index:5;
+      }
+      .deck-progress button{
+        flex:1;height:22px;min-height:22px;border:0;background:transparent;padding:8px 0;cursor:pointer;
+      }
+      .deck-progress button i{display:block;height:4px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden;position:relative}
+      .deck-progress button i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+      .deck-progress button.done i::after{transform:scaleX(1)}
+      .deck-nav{
+        position:absolute;bottom:16px;right:16px;z-index:5;display:flex;gap:8px;
+      }
+      .deck-nav button{
+        width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.4);
+        background:rgba(0,0,0,.28);color:#fff;display:grid;place-items:center;backdrop-filter:blur(4px);
+      }
+      .deck-nav button:hover{background:rgba(0,0,0,.45)}
+      .deck-nav button:disabled{opacity:.35;cursor:default}
+      .deck-count{
+        position:absolute;bottom:26px;left:20px;z-index:5;color:#fff;font-family:"JetBrains Mono",monospace;
+        font-size:12.5px;font-weight:600;opacity:.9;
+      }
+      .tap-zone{position:absolute;top:44px;bottom:70px;width:26%;z-index:4;background:transparent;border:0;min-height:0}
+      .tap-zone.left{left:0}.tap-zone.right{right:0}
+
+      /* dashboard */
+      .dash-title{margin:40px 0 4px;font-size:clamp(24px,4vw,34px);font-weight:850;font-stretch:114%}
+      .dash-sub{margin:0 0 18px;color:var(--muted);font-size:14.5px}
+      .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+      @media (max-width:900px){.tiles{grid-template-columns:repeat(3,1fr)}}
+      @media (max-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}}
+      .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+      .tile .v{font-size:clamp(24px,4vw,34px);font-weight:880;font-stretch:114%;line-height:1.05;word-break:break-word}
+      .tile .k{font-size:12.5px;color:var(--muted);margin-top:3px}
+      .tile .note{font-size:12px;color:var(--muted);margin-top:6px}
+      .tile.accent-o .v{color:var(--orange)} .tile.accent-p .v{color:var(--pink)}
+      .tile.accent-v .v{color:var(--violet)} .tile.accent-b .v{color:var(--blue)}
+      .panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+      @media (max-width:820px){.panels{grid-template-columns:1fr}}
+      .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+      .panel.wide{grid-column:1/-1}
+      .panel h4{margin:0 0 2px;font-size:17px;font-weight:800;font-stretch:110%}
+      .panel .p-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+      .bars{display:flex;align-items:flex-end;gap:3px;height:130px}
+      .bars .bar{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--pink),var(--violet));min-height:3px;position:relative}
+      .bars .bar.peak{background:linear-gradient(180deg,var(--yellow),var(--orange))}
+      .bar-labels{display:flex;gap:3px;margin-top:6px}
+      .bar-labels span{flex:1;text-align:center;font-size:10.5px;color:var(--muted);font-family:"JetBrains Mono",monospace;overflow:hidden}
+      .heat{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2.5px;align-items:center}
+      .heat .h-lbl{font-size:11px;color:var(--muted);font-family:"JetBrains Mono",monospace}
+      .heat .cell{aspect-ratio:1;border-radius:3px;background:var(--pink)}
+      .heat-hours{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2.5px;margin-top:5px}
+      .heat-hours span{font-size:9.5px;color:var(--muted);text-align:center;font-family:"JetBrains Mono",monospace}
+      @media (max-width:640px){.heat,.heat-hours{grid-template-columns:26px repeat(24,1fr);gap:1.5px}}
+      .rank-list{margin:0;padding:0;list-style:none}
+      .rank-list li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px dashed var(--line)}
+      .rank-list li:first-child{border-top:0}
+      .rank-num{
+        flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+        font-weight:850;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--pink),var(--violet));
+      }
+      .rank-list li:nth-child(1) .rank-num{background:linear-gradient(135deg,var(--yellow),var(--orange))}
+      .rank-main{flex:1;min-width:0}
+      .rank-name{font-weight:720;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .rank-bar{height:6px;border-radius:99px;background:var(--bg2);margin-top:4px;overflow:hidden}
+      .rank-bar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+      .rank-val{flex:none;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:14px}
+      .chips{display:flex;flex-wrap:wrap;gap:7px}
+      .chip{
+        font-size:13px;font-weight:650;padding:6px 12px;border-radius:99px;background:var(--card2);
+        border:1px solid var(--line);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+      }
+      .facts{margin:0;padding:0;list-style:none}
+      .facts li{padding:10px 0;border-top:1px dashed var(--line);font-size:15px}
+      .facts li:first-child{border-top:0}
+      .facts b{font-weight:800}
+      .show-more{margin-top:12px}
+      .empty-note{color:var(--muted);font-size:14px;margin:0}
+      .foot-note{margin-top:34px;font-size:13px;color:var(--muted);max-width:760px}
+      .toast{
+        position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+        transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;
+        font-weight:700;font-size:14px;z-index:50;transition:transform .3s,visibility .3s;box-shadow:var(--shadow);max-width:92vw;text-align:center;
+        visibility:hidden;
+      }
+      .toast.on{transform:translate(-50%,0);visibility:visible}
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- ============ UPLOAD VIEW ============ -->
+      <section id="uploadView">
+        <div class="hero">
+          <span class="kicker">Instagram Wrapped</span>
+          <h1>Your Instagram,<br /><span class="grad-text">wrapped.</span></h1>
+          <p class="lede">
+            Upload the data file Instagram gives you, and this page turns it into your own
+            Wrapped — <strong>how much time you spent, who you talk to most, what you liked,
+            watched and posted</strong>, and everything in between.
+          </p>
+        </div>
+
+        <div class="grid">
+          <div class="card upload-card">
+            <div class="dropzone" id="dropzone">
+              <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <defs><linearGradient id="upg" x1="0" y1="64" x2="64" y2="0">
+                  <stop offset="0" stop-color="#fa7e1e"/><stop offset=".55" stop-color="#d62976"/><stop offset="1" stop-color="#962fbf"/>
+                </linearGradient></defs>
+                <rect x="6" y="6" width="52" height="52" rx="15" stroke="url(#upg)" stroke-width="4"/>
+                <circle cx="32" cy="32" r="11" stroke="url(#upg)" stroke-width="4"/>
+                <circle cx="47" cy="17" r="3.4" fill="url(#upg)"/>
+              </svg>
+              <h2>Drop your Instagram ZIP here</h2>
+              <p>The file Instagram emails you — it usually looks like
+                <span class="mono">instagram-yourname-2026-…zip</span>. A folder or loose JSON files work too.</p>
+              <div class="btn-row">
+                <label class="btn btn-primary file-btn">
+                  <input type="file" id="fileInput" class="file-input" multiple />
+                  Choose ZIP file
+                </label>
+                <label class="btn btn-ghost file-btn" id="pickFolderBtn">
+                  <input type="file" id="folderInput" class="file-input" webkitdirectory />
+                  Choose folder
+                </label>
+              </div>
+            </div>
+
+            <div class="progress-wrap" id="progressWrap" aria-live="polite">
+              <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+              <div class="progress-text" id="progressText">Reading…</div>
+            </div>
+            <div class="error-box" id="errorBox" role="alert"></div>
+
+            <div class="privacy-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+              </svg>
+              <span><strong>Your file never leaves this device.</strong> Everything is read and
+              counted right here in your browser — nothing is uploaded anywhere, and closing
+              the page forgets it all.</span>
+            </div>
+          </div>
+
+          <div class="card steps-card">
+            <h2>How to get your Instagram data</h2>
+            <p class="sub">Takes about 2 minutes to ask, Instagram usually emails the file within a few hours.</p>
+            <ol class="steps">
+              <li>Open Instagram → your <b>profile</b> → tap the <b>☰ menu</b> (top right).</li>
+              <li>Tap <b>Accounts Centre</b> → <b>Your information and permissions</b>.</li>
+              <li>Tap <b>Download your information</b> → <b>Download or transfer information</b> → pick your account.</li>
+              <li>Choose <b>All available information</b> — this is what makes the Wrapped complete.</li>
+              <li>Set <b>Date range: All time</b> and <b>Format: <span class="pill">JSON</span></b>, then submit.</li>
+              <li>When the email arrives, <b>download the ZIP</b> and drop it here. Done.</li>
+            </ol>
+            <div class="time-note">
+              <strong>About “time spent”:</strong> Instagram doesn’t put your exact screen-time
+              inside the download, so your Wrapped <strong>estimates it from your activity</strong>
+              (every like, view, message and login, session by session). For the exact number,
+              check Instagram → Settings → <b>Time spent</b>, or your phone’s Digital Wellbeing /
+              Screen Time.
+            </div>
+          </div>
+        </div>
+
+        <div class="what-grid" aria-label="What your Wrapped shows">
+          <div class="what"><div class="big">Time</div><div class="lbl">Estimated hours, active days, your busiest day &amp; longest streak</div></div>
+          <div class="what"><div class="big">People</div><div class="lbl">Who you message most, top liked accounts, who doesn’t follow back</div></div>
+          <div class="what"><div class="big">Habits</div><div class="lbl">Your peak hour, night-owl score and your Instagram persona</div></div>
+          <div class="what"><div class="big">Everything</div><div class="lbl">Posts, reels, stories, saved, watched, ads seen — the full count</div></div>
+        </div>
+      </section>
+
+      <!-- ============ RESULTS VIEW ============ -->
+      <section id="results" aria-live="polite">
+        <div class="res-head">
+          <div>
+            <h2 id="resTitle">Your Wrapped</h2>
+            <div class="who" id="resWho"></div>
+          </div>
+          <div class="res-actions">
+            <select class="year" id="yearSelect" aria-label="Choose period"></select>
+            <button class="btn btn-primary" id="downloadCardBtn" type="button">Download summary card</button>
+            <button class="btn btn-ghost" id="copyBtn" type="button">Copy summary</button>
+            <button class="btn btn-ghost" id="resetBtn" type="button">Start over</button>
+          </div>
+        </div>
+
+        <div class="found-row" id="foundRow"></div>
+
+        <div class="deck" id="deck">
+          <div class="deck-progress" id="deckProgress"></div>
+          <div class="slides" id="slides"></div>
+          <button class="tap-zone left" id="tapPrev" type="button" aria-label="Previous slide"></button>
+          <button class="tap-zone right" id="tapNext" type="button" aria-label="Next slide"></button>
+          <div class="deck-count" id="deckCount"></div>
+          <div class="deck-nav">
+            <button id="prevBtn" type="button" aria-label="Previous slide">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button id="nextBtn" type="button" aria-label="Next slide">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <h3 class="dash-title">All your numbers</h3>
+        <p class="dash-sub" id="dashSub"></p>
+        <div id="dash"></div>
+
+        <p class="foot-note" id="footNote"></p>
+      </section>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+    <script>
+    "use strict";
+    /* ================================================================
+       Instagram Wrapped — everything runs locally in the browser.
+       Parses the official Instagram data download (JSON preferred,
+       HTML best-effort) and builds a Wrapped-style report.
+       ================================================================ */
+    var $ = function (id) { return document.getElementById(id); };
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    /* Instagram exports mangle UTF-8 (emoji, Hindi, accents) into
+       latin-1-looking text. This reverses it when it looks mangled. */
+    function fixText(s) {
+      if (typeof s !== "string") return s;
+      if (!/[\u00c3\u00f0\u00e2\u00c2]/.test(s)) return s;
+      try { return decodeURIComponent(escape(s)); } catch (e) { return s; }
+    }
+    function fmt(n) {
+      n = Math.round(+n || 0);
+      if (Math.abs(n) >= 100000) return n.toLocaleString("en-IN");
+      return n.toLocaleString("en-IN");
+    }
+    function fmtShort(n) {
+      n = +n || 0;
+      if (n >= 10000000) return (n / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr";
+      if (n >= 100000) return (n / 100000).toFixed(1).replace(/\.0$/, "") + " L";
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+      return String(Math.round(n));
+    }
+    function pct(part, whole) { return whole > 0 ? Math.round((part / whole) * 100) : 0; }
+    var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    function fmtDate(ts) {
+      if (!ts) return "—";
+      var d = new Date(ts * 1000);
+      return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+    }
+    function fmtHour(h) {
+      if (h === 0) return "12 AM";
+      if (h === 12) return "12 PM";
+      return h < 12 ? h + " AM" : (h - 12) + " PM";
+    }
+    function tsSec(v) {
+      v = +v;
+      if (!v || !isFinite(v)) return 0;
+      if (v > 1e12) v = Math.floor(v / 1000); /* ms -> s */
+      return v;
+    }
+    function userFromHref(href) {
+      if (!href) return "";
+      var m = String(href).match(/instagram\.com\/(?:_u\/)?([A-Za-z0-9._]+)/);
+      if (!m) return "";
+      var u = m[1];
+      if (["p","reel","reels","stories","explore","accounts","direct","tv"].indexOf(u) >= 0) return "";
+      return u;
+    }
+    function looksLikeUsername(s) {
+      return typeof s === "string" && /^[A-Za-z0-9._]{1,30}$/.test(s);
+    }
+
+    /* ---------------- raw data store ---------------- */
+    function emptyData() {
+      return {
+        profile: { username: "", name: "", joinedTs: 0 },
+        followers: [], following: [], closeFriends: [], blocked: [],
+        pendingRequests: [], recentlyUnfollowed: [],
+        likedPosts: [], likedComments: [], storyLikes: [],
+        comments: [], /* {user, ts, text} */
+        threads: {},  /* key -> {title, participants[], messages[]} */
+        posts: [], reels: [], stories: [], archived: [], profilePhotos: [],
+        saved: [], collections: 0,
+        postsViewed: [], videosWatched: [], adsViewed: [], adsClicked: [], suggestedViewed: [],
+        logins: [], searches: [],
+        polls: [], questions: [], quizzes: [], sliders: [], countdowns: [],
+        mediaFiles: 0, filesRead: 0, format: "", approxHtml: false
+      };
+    }
+    var DATA = null;
+
+    /* ---------------- generic JSON extractors ---------------- */
+    function arrayValues(obj) {
+      if (Array.isArray(obj)) return [obj];
+      if (obj && typeof obj === "object")
+        return Object.keys(obj).map(function (k) { return obj[k]; }).filter(Array.isArray);
+      return [];
+    }
+    /* Handles the common shapes:
+       {title, string_list_data:[{href,value,timestamp}]}
+       {title, string_map_data:{Author:{value}, Time:{timestamp,href}, ...}}
+       very old exports: ["timestamp","text","username"] rows          */
+    function extractList(json) {
+      var out = [];
+      arrayValues(json).forEach(function (arr) {
+        arr.forEach(function (item) {
+          if (Array.isArray(item)) { /* ancient format */
+            out.push({ user: fixText(item[2] || ""), ts: tsSec(item[0]), text: fixText(item[1] || "") });
+            return;
+          }
+          if (!item || typeof item !== "object") return;
+          var title = fixText(item.title || "");
+          if (Array.isArray(item.string_list_data) && item.string_list_data.length) {
+            item.string_list_data.forEach(function (s) {
+              var user = "";
+              if (looksLikeUsername(title)) user = title;
+              else if (looksLikeUsername(s.value)) user = s.value;
+              else user = userFromHref(s.href) || title || fixText(s.value || "");
+              out.push({ user: fixText(user), ts: tsSec(s.timestamp), href: s.href || "" });
+            });
+          } else if (item.string_map_data) {
+            var smd = item.string_map_data;
+            var time = smd.Time || smd["Saved on"] || smd["Liked on"] || {};
+            var author = (smd.Author && smd.Author.value) ||
+                         (smd["Media Owner"] && smd["Media Owner"].value) ||
+                         (smd.Username && smd.Username.value) || title;
+            out.push({
+              user: fixText(author || userFromHref(time.href)),
+              ts: tsSec(time.timestamp), href: time.href || "", smd: smd, title: title
+            });
+          } else if (item.timestamp || item.creation_timestamp) {
+            out.push({ user: title, ts: tsSec(item.timestamp || item.creation_timestamp) });
+          }
+        });
+      });
+      return out;
+    }
+    function extractComments(json) {
+      var out = [];
+      arrayValues(json).forEach(function (arr) {
+        arr.forEach(function (item) {
+          if (Array.isArray(item)) {
+            out.push({ ts: tsSec(item[0]), text: fixText(item[1] || ""), user: fixText(item[2] || "") });
+            return;
+          }
+          if (!item || typeof item !== "object") return;
+          var smd = item.string_map_data || {};
+          var text = (smd.Comment && smd.Comment.value) || item.title || "";
+          var owner = (smd["Media Owner"] && smd["Media Owner"].value) || "";
+          var time = smd.Time || {};
+          out.push({ ts: tsSec(time.timestamp), text: fixText(text), user: fixText(owner) });
+        });
+      });
+      return out;
+    }
+    function extractOwnContent(json) {
+      /* posts_1.json / reels.json: [{media:[{creation_timestamp,title}], creation_timestamp, title}]
+         stories.json: {ig_stories:[{creation_timestamp,title,uri}]}                     */
+      var out = [];
+      arrayValues(json).forEach(function (arr) {
+        arr.forEach(function (item) {
+          if (!item || typeof item !== "object") return;
+          if (Array.isArray(item.media) && item.media.length) {
+            var first = item.media[0];
+            out.push({
+              ts: tsSec(item.creation_timestamp || first.creation_timestamp),
+              caption: fixText(item.title || first.title || ""),
+              mediaCount: item.media.length
+            });
+          } else if (item.creation_timestamp || item.uri) {
+            out.push({ ts: tsSec(item.creation_timestamp), caption: fixText(item.title || ""), mediaCount: 1 });
+          }
+        });
+      });
+      return out;
+    }
+    function extractLogins(json) {
+      var out = [];
+      arrayValues(json).forEach(function (arr) {
+        arr.forEach(function (item) {
+          if (!item || typeof item !== "object") return;
+          var smd = item.string_map_data || {};
+          var time = smd.Time || {};
+          out.push({
+            ts: tsSec(time.timestamp || item.timestamp),
+            ip: (smd["IP Address"] && smd["IP Address"].value) || "",
+            ua: (smd["User Agent"] && smd["User Agent"].value) || ""
+          });
+        });
+      });
+      return out;
+    }
+    function extractSearches(json) {
+      var out = [];
+      arrayValues(json).forEach(function (arr) {
+        arr.forEach(function (item) {
+          if (!item || typeof item !== "object") return;
+          var smd = item.string_map_data || {};
+          var q = (smd.Search && smd.Search.value) || (smd.Query && smd.Query.value) || item.title || "";
+          var time = smd.Time || {};
+          out.push({ text: fixText(q), ts: tsSec(time.timestamp) });
+        });
+      });
+      return out;
+    }
+    function extractThread(json, key) {
+      if (!json || !Array.isArray(json.messages)) return;
+      var t = DATA.threads[key] || (DATA.threads[key] = {
+        title: fixText(json.title || key), participants: [], messages: []
+      });
+      if (Array.isArray(json.participants))
+        t.participants = json.participants.map(function (p) { return fixText(p.name || ""); }).filter(Boolean);
+      if (json.title) t.title = fixText(json.title);
+      json.messages.forEach(function (m) {
+        var type = "other";
+        if (m.photos && m.photos.length) type = "photo";
+        else if (m.videos && m.videos.length) type = "video";
+        else if (m.audio_files && m.audio_files.length) type = "voice";
+        else if (m.gifs && m.gifs.length) type = "gif";
+        else if (m.sticker) type = "sticker";
+        else if (m.share) type = "share";
+        else if (m.content) type = "text";
+        t.messages.push({
+          sender: fixText(m.sender_name || ""),
+          ts: tsSec(m.timestamp_ms),
+          text: fixText(m.content || ""),
+          type: type,
+          reactions: Array.isArray(m.reactions) ? m.reactions.length : 0
+        });
+      });
+    }
+    function extractProfile(json) {
+      arrayValues(json).forEach(function (arr) {
+        arr.forEach(function (item) {
+          if (!item || typeof item !== "object") return;
+          var smd = item.string_map_data || {};
+          function v(k) { return smd[k] && smd[k].value ? fixText(smd[k].value) : ""; }
+          if (v("Username")) DATA.profile.username = v("Username");
+          if (v("Name")) DATA.profile.name = v("Name");
+          var time = smd.Time || smd["Creation Time"] || {};
+          if (time.timestamp && !DATA.profile.joinedTs) DATA.profile.joinedTs = tsSec(time.timestamp);
+        });
+      });
+    }
+
+    /* ---------------- HTML export (best effort) ---------------- */
+    var DATE_RE = /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2},\s+\d{4}(?:,?\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)?/gi;
+    function parseHtmlEntries(html) {
+      var doc = new DOMParser().parseFromString(html, "text/html");
+      var text = doc.body ? doc.body.textContent : "";
+      var dates = [];
+      var m;
+      DATE_RE.lastIndex = 0;
+      while ((m = DATE_RE.exec(text)) !== null) {
+        var t = Date.parse(m[0]);
+        if (!isNaN(t)) dates.push(Math.floor(t / 1000));
+      }
+      var users = [];
+      var links = doc.querySelectorAll("a[href*='instagram.com/']");
+      for (var i = 0; i < links.length; i++) {
+        var u = userFromHref(links[i].getAttribute("href"));
+        if (u) users.push(u);
+      }
+      var out = [];
+      var n = Math.max(dates.length, 0);
+      for (var j = 0; j < n; j++)
+        out.push({ user: users[j] || "", ts: dates[j] });
+      return { entries: out, title: (doc.title || "").trim() };
+    }
+
+    /* ---------------- file routing ---------------- */
+    function baseName(path) {
+      return path.split("/").pop().toLowerCase();
+    }
+    function routeFile(path, text) {
+      var base = baseName(path);
+      var isHtml = /\.html?$/.test(base);
+      var name = base.replace(/\.(json|html?)$/, "");
+      var json = null;
+      if (!isHtml) {
+        try { json = JSON.parse(text); } catch (e) { return false; }
+      } else {
+        DATA.approxHtml = true;
+      }
+      function list() {
+        return isHtml ? parseHtmlEntries(text).entries : extractList(json);
+      }
+      var handled = true;
+
+      if (/^message_\d+$/.test(name)) {
+        var parts = path.split("/");
+        var key = parts.length >= 2 ? parts[parts.length - 2] : name;
+        if (isHtml) {
+          var parsed = parseHtmlEntries(text);
+          var th = DATA.threads[key] || (DATA.threads[key] = { title: parsed.title || key, participants: [], messages: [] });
+          parsed.entries.forEach(function (e) {
+            th.messages.push({ sender: "", ts: e.ts, text: "", type: "other", reactions: 0 });
+          });
+        } else extractThread(json, key);
+      }
+      else if (/^followers(_\d+)?$/.test(name)) DATA.followers = DATA.followers.concat(list());
+      else if (name === "following") DATA.following = DATA.following.concat(list());
+      else if (name === "close_friends") DATA.closeFriends = DATA.closeFriends.concat(list());
+      else if (name === "blocked_accounts" || name === "blocked_users") DATA.blocked = DATA.blocked.concat(list());
+      else if (name === "pending_follow_requests") DATA.pendingRequests = DATA.pendingRequests.concat(list());
+      else if (name === "recently_unfollowed_accounts") DATA.recentlyUnfollowed = DATA.recentlyUnfollowed.concat(list());
+      else if (name === "liked_posts" || name === "media_likes") DATA.likedPosts = DATA.likedPosts.concat(list());
+      else if (name === "liked_comments" || name === "comment_likes") DATA.likedComments = DATA.likedComments.concat(list());
+      else if (name === "story_likes") DATA.storyLikes = DATA.storyLikes.concat(list());
+      else if (name === "likes" && json) { /* ancient combined file */
+        if (json.media_likes) DATA.likedPosts = DATA.likedPosts.concat(extractList({ x: json.media_likes }));
+        if (json.comment_likes) DATA.likedComments = DATA.likedComments.concat(extractList({ x: json.comment_likes }));
+      }
+      else if (/^(post_comments|reels_comments|comments)(_\d+)?$/.test(name))
+        DATA.comments = DATA.comments.concat(isHtml ? list().map(function (e) { return { user: e.user, ts: e.ts, text: "" }; }) : extractComments(json));
+      else if (/^posts(_\d+)?$/.test(name)) DATA.posts = DATA.posts.concat(isHtml ? list().map(toContent) : extractOwnContent(json));
+      else if (name === "archived_posts") DATA.archived = DATA.archived.concat(isHtml ? list().map(toContent) : extractOwnContent(json));
+      else if (name === "reels") DATA.reels = DATA.reels.concat(isHtml ? list().map(toContent) : extractOwnContent(json));
+      else if (name === "stories") DATA.stories = DATA.stories.concat(isHtml ? list().map(toContent) : extractOwnContent(json));
+      else if (name === "profile_photos") DATA.profilePhotos = DATA.profilePhotos.concat(isHtml ? list().map(toContent) : extractOwnContent(json));
+      else if (name === "saved_posts") DATA.saved = DATA.saved.concat(list());
+      else if (name === "saved_collections") DATA.collections += list().length;
+      else if (name === "posts_viewed") DATA.postsViewed = DATA.postsViewed.concat(list());
+      else if (name === "videos_watched") DATA.videosWatched = DATA.videosWatched.concat(list());
+      else if (name === "ads_viewed") DATA.adsViewed = DATA.adsViewed.concat(list());
+      else if (name === "ads_clicked") DATA.adsClicked = DATA.adsClicked.concat(list());
+      else if (name === "suggested_profiles_viewed") DATA.suggestedViewed = DATA.suggestedViewed.concat(list());
+      else if (name === "login_activity") DATA.logins = DATA.logins.concat(isHtml ? list().map(function (e) { return { ts: e.ts, ip: "", ua: "" }; }) : extractLogins(json));
+      else if (/searches$/.test(name) || name === "recent_searches")
+        DATA.searches = DATA.searches.concat(isHtml ? list().map(function (e) { return { text: e.user, ts: e.ts }; }) : extractSearches(json));
+      else if (name === "polls") DATA.polls = DATA.polls.concat(list());
+      else if (name === "questions") DATA.questions = DATA.questions.concat(list());
+      else if (name === "quizzes") DATA.quizzes = DATA.quizzes.concat(list());
+      else if (name === "emoji_sliders" || name === "sliders") DATA.sliders = DATA.sliders.concat(list());
+      else if (name === "countdowns") DATA.countdowns = DATA.countdowns.concat(list());
+      else if (name === "personal_information" || name === "signup_information" ||
+               name === "account_creation" || name === "registration_information") {
+        if (!isHtml) extractProfile(json);
+      }
+      else handled = false;
+
+      if (handled) DATA.filesRead++;
+      return handled;
+    }
+    function toContent(e) { return { ts: e.ts, caption: "", mediaCount: 1 }; }
+
+    /* ---------------- ingestion with visible progress ---------------- */
+    function setProgress(done, total, label) {
+      $("progressWrap").classList.add("on");
+      var p = total > 0 ? Math.round((done / total) * 100) : 0;
+      $("progressBar").style.width = p + "%";
+      $("progressText").textContent = p + "% · " + label;
+    }
+    function hideProgress() { $("progressWrap").classList.remove("on"); }
+    function showError(msg) {
+      var box = $("errorBox");
+      box.innerHTML = msg;
+      box.classList.add("on");
+    }
+    function clearError() { $("errorBox").classList.remove("on"); }
+    function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+    var MEDIA_RE = /\.(jpe?g|png|gif|webp|heic|mp4|mov|m4a|mp3|wav)$/i;
+    var TEXT_RE = /\.(json|html?)$/i;
+
+    async function ingestEntries(entries) {
+      /* entries: [{path, readText: async () => string}] */
+      DATA = emptyData();
+      var textEntries = [];
+      entries.forEach(function (e) {
+        if (MEDIA_RE.test(e.path)) DATA.mediaFiles++;
+        else if (TEXT_RE.test(e.path)) textEntries.push(e);
+      });
+      if (!textEntries.length) throw new Error("no-data-files");
+      for (var i = 0; i < textEntries.length; i++) {
+        var e = textEntries[i];
+        if (i % 4 === 0 || i === textEntries.length - 1) {
+          setProgress(i, textEntries.length, "Reading " + baseName(e.path) + " (" + (i + 1) + "/" + textEntries.length + ")");
+          await tick();
+        }
+        try {
+          var text = await e.readText();
+          if (text && text.length < 120 * 1024 * 1024) routeFile(e.path, text);
+        } catch (err) { /* skip unreadable file, keep going */ }
+      }
+      setProgress(textEntries.length, textEntries.length, "Crunching your numbers…");
+      await tick();
+      DATA.format = DATA.approxHtml ? "HTML" : "JSON";
+      var totalSignals =
+        DATA.followers.length + DATA.following.length + DATA.likedPosts.length +
+        DATA.comments.length + DATA.posts.length + DATA.stories.length +
+        Object.keys(DATA.threads).length + DATA.postsViewed.length + DATA.videosWatched.length;
+      if (totalSignals === 0) throw new Error("not-instagram-data");
+    }
+
+    /* Minimal ZIP reader using the browser's own DecompressionStream, so
+       the upload still works if the JSZip CDN script fails to load.
+       Handles stored + deflated entries (what Instagram produces). */
+    async function readZipNative(file) {
+      var buf = await file.arrayBuffer();
+      var view = new DataView(buf);
+      var len = buf.byteLength;
+      var eocd = -1;
+      var scanFrom = Math.max(0, len - 65557);
+      for (var i = len - 22; i >= scanFrom; i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) throw new Error("bad-zip");
+      var count = view.getUint16(eocd + 10, true);
+      var cdOffset = view.getUint32(eocd + 16, true);
+      if (count === 0xffff || cdOffset === 0xffffffff) throw new Error("zip64");
+      var decoder = new TextDecoder("utf-8");
+      var entries = [];
+      var pos = cdOffset;
+      for (var n = 0; n < count; n++) {
+        if (view.getUint32(pos, true) !== 0x02014b50) break;
+        var method = view.getUint16(pos + 10, true);
+        var compSize = view.getUint32(pos + 20, true);
+        var nameLen = view.getUint16(pos + 28, true);
+        var extraLen = view.getUint16(pos + 30, true);
+        var commentLen = view.getUint16(pos + 32, true);
+        var localOffset = view.getUint32(pos + 42, true);
+        var name = decoder.decode(new Uint8Array(buf, pos + 46, nameLen));
+        pos += 46 + nameLen + extraLen + commentLen;
+        if (name.charAt(name.length - 1) === "/") continue;
+        (function (entryName, entryMethod, entrySize, entryOffset) {
+          entries.push({
+            path: entryName,
+            readText: async function () {
+              var lNameLen = view.getUint16(entryOffset + 26, true);
+              var lExtraLen = view.getUint16(entryOffset + 28, true);
+              var start = entryOffset + 30 + lNameLen + lExtraLen;
+              var bytes = new Uint8Array(buf, start, entrySize);
+              if (entryMethod === 0) return decoder.decode(bytes);
+              if (entryMethod !== 8) throw new Error("zip-method");
+              var stream = new Blob([bytes]).stream()
+                .pipeThrough(new DecompressionStream("deflate-raw"));
+              return await new Response(stream).text();
+            }
+          });
+        })(name, method, compSize, localOffset);
+      }
+      if (!entries.length) throw new Error("bad-zip");
+      return entries;
+    }
+
+    async function ingestFiles(fileList) {
+      clearError();
+      var files = Array.prototype.slice.call(fileList || []);
+      if (!files.length) return;
+      /* Instant feedback that the file was taken, before any heavy work. */
+      setProgress(0, 100, "Got " + files[0].name + " — reading…");
+      $("progressWrap").scrollIntoView({ block: "nearest" });
+      try {
+        var zipFile = files.filter(function (f) { return /\.zip$/i.test(f.name); })[0];
+        if (zipFile && files.length === 1) {
+          setProgress(0, 100, "Opening " + zipFile.name + "…");
+          await tick();
+          var entries;
+          if (typeof JSZip !== "undefined") {
+            var zip = await JSZip.loadAsync(zipFile);
+            entries = [];
+            zip.forEach(function (relPath, entry) {
+              if (entry.dir) return;
+              entries.push({
+                path: relPath,
+                readText: function () { return entry.async("string"); }
+              });
+            });
+          } else if (typeof DecompressionStream !== "undefined") {
+            entries = await readZipNative(zipFile);
+          } else {
+            throw new Error("zip-lib-missing");
+          }
+          await ingestEntries(entries);
+        } else {
+          await ingestEntries(files.map(function (f) {
+            return {
+              path: f.webkitRelativePath || f.name,
+              readText: function () { return f.text(); }
+            };
+          }));
+        }
+        onDataReady();
+      } catch (err) {
+        hideProgress();
+        if (err && err.message === "zip-lib-missing")
+          showError("<strong>The ZIP reader couldn’t load.</strong> Check your internet connection and reload the page, or unzip the file and choose the folder instead.");
+        else if (err && err.message === "no-data-files")
+          showError("<strong>No data files found in that upload.</strong> Make sure it’s the ZIP Instagram emailed you (it contains folders like <span class='mono'>your_instagram_activity</span>), not a single photo or video.");
+        else if (err && err.message === "not-instagram-data")
+          showError("<strong>That doesn’t look like an Instagram data download.</strong> No followers, likes, messages or posts were found inside. Download again from Accounts Centre → Download your information, with <b>All available information</b>, <b>All time</b>, format <b>JSON</b>.");
+        else
+          showError("<strong>Couldn’t read that file.</strong> It may be corrupted or still downloading. Try downloading it again from Instagram’s email, then drop it here.");
+      }
+    }
+
+    /* ================================================================
+       Stats
+       ================================================================ */
+    function topN(map, n) {
+      return Object.keys(map)
+        .map(function (k) { return { name: k, count: map[k] }; })
+        .sort(function (a, b) { return b.count - a.count; })
+        .slice(0, n || 10);
+    }
+    function countByUser(arr) {
+      var map = {};
+      arr.forEach(function (e) {
+        if (e.user) map[e.user] = (map[e.user] || 0) + 1;
+      });
+      return map;
+    }
+    function deviceFromUA(ua) {
+      if (!ua) return "";
+      if (/iPhone/i.test(ua)) return "iPhone";
+      if (/iPad/i.test(ua)) return "iPad";
+      /* Instagram Android UA: "Android (33/13; 420dpi; 1080x2400; Xiaomi; 22101316G; …)" */
+      var paren = ua.match(/\(([^)]*)\)/);
+      if (/Android/i.test(ua) && paren) {
+        var fields = paren[1].split(";").map(function (s) { return s.trim(); })
+          .filter(function (s) { return s && !/dpi$/i.test(s) && !/^\d+x\d+$/.test(s) && !/^[\d.]+\/[\d.]+$/.test(s); });
+        if (fields.length >= 2) return fields[0] + " " + fields[1];
+        if (fields.length === 1) return fields[0];
+        return "Android phone";
+      }
+      if (/Windows/i.test(ua)) return "Windows PC";
+      if (/Macintosh/i.test(ua)) return "Mac";
+      if (/Linux/i.test(ua)) return "Linux";
+      return "";
+    }
+    /* Who am I in the message threads? The sender present in the most
+       threads; profile name breaks ties. */
+    function detectMe() {
+      var threadCount = {}, msgCount = {};
+      Object.keys(DATA.threads).forEach(function (k) {
+        var seen = {};
+        DATA.threads[k].messages.forEach(function (m) {
+          if (!m.sender) return;
+          msgCount[m.sender] = (msgCount[m.sender] || 0) + 1;
+          if (!seen[m.sender]) { seen[m.sender] = 1; threadCount[m.sender] = (threadCount[m.sender] || 0) + 1; }
+        });
+      });
+      var best = "", bestScore = -1;
+      Object.keys(threadCount).forEach(function (name) {
+        var score = threadCount[name] * 1000000 + (msgCount[name] || 0);
+        if (DATA.profile.name && name === DATA.profile.name) score += 500000;
+        if (score > bestScore) { bestScore = score; best = name; }
+      });
+      return best;
+    }
+
+    var DWELL = { /* minimum seconds credited per action type */
+      video: 30, postView: 8, adView: 5, adClick: 20, like: 10, comment: 45,
+      msgSent: 30, msgGot: 10, storyLike: 8, saved: 15, search: 20,
+      login: 60, storyTap: 8, suggested: 6, posted: 120
+    };
+
+    function computeStats(year) {
+      function inYear(ts) {
+        if (!year) return true;
+        return ts && new Date(ts * 1000).getFullYear() === year;
+      }
+      function f(arr) { return arr.filter(function (e) { return inYear(e.ts); }); }
+
+      var S = { year: year };
+      var likedPosts = f(DATA.likedPosts), likedComments = f(DATA.likedComments),
+          storyLikes = f(DATA.storyLikes), comments = f(DATA.comments),
+          posts = f(DATA.posts), reels = f(DATA.reels), stories = f(DATA.stories),
+          archived = f(DATA.archived), saved = f(DATA.saved),
+          postsViewed = f(DATA.postsViewed), videosWatched = f(DATA.videosWatched),
+          adsViewed = f(DATA.adsViewed), adsClicked = f(DATA.adsClicked),
+          suggested = f(DATA.suggestedViewed), logins = f(DATA.logins),
+          searches = f(DATA.searches);
+      var storyTaps = f(DATA.polls).length + f(DATA.questions).length + f(DATA.quizzes).length +
+                      f(DATA.sliders).length + f(DATA.countdowns).length;
+
+      /* ---- messages ---- */
+      var me = detectMe();
+      S.me = me;
+      var msgSent = 0, msgGot = 0, msgUnknown = 0, wordsTyped = 0, charsTyped = 0;
+      var typeSent = {}, reactionsGot = 0, lateNightSent = 0;
+      var chatStats = [];
+      var msgEvents = [];
+      var longestMsg = null, firstMsgTs = 0;
+      Object.keys(DATA.threads).forEach(function (k) {
+        var t = DATA.threads[k];
+        var sent = 0, got = 0, lastTs = 0;
+        t.messages.forEach(function (m) {
+          if (!inYear(m.ts)) return;
+          if (m.ts && (!firstMsgTs || m.ts < firstMsgTs)) firstMsgTs = m.ts;
+          if (m.ts > lastTs) lastTs = m.ts;
+          if (me && m.sender === me) {
+            sent++; msgSent++;
+            typeSent[m.type] = (typeSent[m.type] || 0) + 1;
+            if (m.text) {
+              charsTyped += m.text.length;
+              wordsTyped += m.text.split(/\s+/).filter(Boolean).length;
+              if (!longestMsg || m.text.length > longestMsg.text.length)
+                longestMsg = { text: m.text, chat: t.title, ts: m.ts };
+            }
+            var h = new Date(m.ts * 1000).getHours();
+            if (h >= 0 && h < 5) lateNightSent++;
+            msgEvents.push({ ts: m.ts, type: "msgSent" });
+          } else if (m.sender) {
+            got++; msgGot++;
+            reactionsGot += 0; /* reactions counted below on own messages */
+            msgEvents.push({ ts: m.ts, type: "msgGot" });
+          } else {
+            msgUnknown++;
+            msgEvents.push({ ts: m.ts, type: "msgGot" });
+          }
+          if (me && m.sender === me) reactionsGot += m.reactions || 0;
+        });
+        if (sent + got > 0)
+          chatStats.push({ title: t.title, sent: sent, got: got, total: sent + got, lastTs: lastTs, people: t.participants.length });
+      });
+      chatStats.sort(function (a, b) { return b.total - a.total; });
+      S.messages = {
+        sent: msgSent, got: msgGot, unknown: msgUnknown,
+        total: msgSent + msgGot + msgUnknown,
+        wordsTyped: wordsTyped, charsTyped: charsTyped,
+        typeSent: typeSent, reactionsGot: reactionsGot,
+        lateNightSent: lateNightSent, chats: chatStats,
+        chatCount: chatStats.length, longestMsg: longestMsg, firstTs: firstMsgTs
+      };
+
+      /* ---- unified activity events (for time estimate + rhythms) ---- */
+      var events = [];
+      function addEvents(arr, type) {
+        arr.forEach(function (e) { if (e.ts) events.push({ ts: e.ts, type: type }); });
+      }
+      addEvents(videosWatched, "video");
+      addEvents(postsViewed, "postView");
+      addEvents(adsViewed, "adView");
+      addEvents(adsClicked, "adClick");
+      addEvents(likedPosts, "like");
+      addEvents(likedComments, "like");
+      addEvents(storyLikes, "storyLike");
+      addEvents(comments, "comment");
+      addEvents(saved, "saved");
+      addEvents(searches, "search");
+      addEvents(logins, "login");
+      addEvents(suggested, "suggested");
+      addEvents(posts, "posted");
+      addEvents(reels, "posted");
+      addEvents(stories, "posted");
+      f(DATA.polls).concat(f(DATA.questions), f(DATA.quizzes), f(DATA.sliders), f(DATA.countdowns))
+        .forEach(function (e) { if (e.ts) events.push({ ts: e.ts, type: "storyTap" }); });
+      msgEvents.forEach(function (e) { if (e.ts) events.push(e); });
+      events.sort(function (a, b) { return a.ts - b.ts; });
+      S.totalActions = events.length;
+
+      /* Estimated time: within a session, credit the gap until the next
+         action, clamped between that action's minimum dwell and 4 min.
+         A gap over 20 min means you left the app, so that action only
+         earns its minimum dwell. */
+      var estSeconds = 0, sessions = 0, longestSessionSec = 0, sessionStart = 0, prevTs = 0;
+      for (var i = 0; i < events.length; i++) {
+        var dwell = DWELL[events[i].type] || 10;
+        var gap = i + 1 < events.length ? events[i + 1].ts - events[i].ts : Infinity;
+        estSeconds += gap > 1200 ? dwell : Math.max(dwell, Math.min(gap, 240));
+        if (i === 0 || events[i].ts - prevTs > 1200) { /* new session */
+          if (i > 0) longestSessionSec = Math.max(longestSessionSec, prevTs - sessionStart);
+          sessions++;
+          sessionStart = events[i].ts;
+        }
+        prevTs = events[i].ts;
+      }
+      if (events.length) longestSessionSec = Math.max(longestSessionSec, prevTs - sessionStart);
+      S.estSeconds = estSeconds;
+      S.estHours = estSeconds / 3600;
+      S.sessions = sessions;
+      S.longestSessionMin = Math.round(longestSessionSec / 60);
+
+      /* ---- rhythms ---- */
+      var hourHist = new Array(24).fill(0), dowHist = new Array(7).fill(0);
+      var dayMap = {}, monthMap = {};
+      events.forEach(function (e) {
+        var d = new Date(e.ts * 1000);
+        hourHist[d.getHours()]++;
+        dowHist[d.getDay()]++;
+        var dk = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+        dayMap[dk] = (dayMap[dk] || 0) + 1;
+        var mk = d.getFullYear() * 12 + d.getMonth();
+        monthMap[mk] = (monthMap[mk] || 0) + 1;
+      });
+      S.hourHist = hourHist; S.dowHist = dowHist;
+      S.peakHour = hourHist.indexOf(Math.max.apply(null, hourHist));
+      S.peakDow = dowHist.indexOf(Math.max.apply(null, dowHist));
+      var nightCount = hourHist.slice(0, 5).reduce(function (a, b) { return a + b; }, 0);
+      var morningCount = hourHist.slice(5, 11).reduce(function (a, b) { return a + b; }, 0);
+      var eveningCount = hourHist.slice(18, 24).reduce(function (a, b) { return a + b; }, 0);
+      S.nightPct = pct(nightCount, events.length);
+      S.morningPct = pct(morningCount, events.length);
+      S.eveningPct = pct(eveningCount, events.length);
+
+      var dayKeys = Object.keys(dayMap);
+      S.activeDays = dayKeys.length;
+      var busiest = null;
+      dayKeys.forEach(function (k) {
+        if (!busiest || dayMap[k] > busiest.count) busiest = { key: k, count: dayMap[k] };
+      });
+      if (busiest) {
+        var p = busiest.key.split("-");
+        busiest.ts = Math.floor(new Date(+p[0], +p[1] - 1, +p[2]).getTime() / 1000);
+      }
+      S.busiestDay = busiest;
+      /* longest streak of consecutive active days */
+      var dayNums = dayKeys.map(function (k) {
+        var p = k.split("-");
+        return Math.floor(new Date(+p[0], +p[1] - 1, +p[2]).getTime() / 86400000);
+      }).sort(function (a, b) { return a - b; });
+      var streak = dayNums.length ? 1 : 0, run = 1;
+      for (var j = 1; j < dayNums.length; j++) {
+        run = dayNums[j] === dayNums[j - 1] + 1 ? run + 1 : 1;
+        if (run > streak) streak = run;
+      }
+      S.longestStreak = streak;
+      S.firstTs = events.length ? events[0].ts : 0;
+      S.lastTs = events.length ? events[events.length - 1].ts : 0;
+      var spanDays = S.firstTs ? Math.max(1, Math.round((S.lastTs - S.firstTs) / 86400)) : 0;
+      S.spanDays = spanDays;
+      S.avgMinPerActiveDay = S.activeDays ? Math.round(estSeconds / 60 / S.activeDays) : 0;
+
+      /* monthly series (contiguous) */
+      var mKeys = Object.keys(monthMap).map(Number).sort(function (a, b) { return a - b; });
+      S.months = [];
+      if (mKeys.length) {
+        var from = year ? year * 12 : mKeys[0];
+        var to = year ? year * 12 + 11 : mKeys[mKeys.length - 1];
+        if (to - from > 119) from = to - 119; /* cap at 10 years of bars */
+        for (var mk2 = from; mk2 <= to; mk2++) {
+          var y = Math.floor(mk2 / 12), mo = mk2 % 12;
+          S.months.push({ label: MONTHS[mo] + " " + String(y).slice(2), count: monthMap[mk2] || 0 });
+        }
+      }
+      var bestMonth = null;
+      S.months.forEach(function (m) { if (!bestMonth || m.count > bestMonth.count) bestMonth = m; });
+      S.bestMonth = bestMonth;
+
+      /* heatmap dow x hour */
+      S.heat = [];
+      for (var d2 = 0; d2 < 7; d2++) S.heat.push(new Array(24).fill(0));
+      events.forEach(function (e) {
+        var d = new Date(e.ts * 1000);
+        S.heat[d.getDay()][d.getHours()]++;
+      });
+
+      /* ---- category bundles ---- */
+      var allLikes = likedPosts.concat(likedComments, storyLikes);
+      S.likes = {
+        posts: likedPosts.length, comments: likedComments.length, stories: storyLikes.length,
+        total: allLikes.length,
+        top: topN(countByUser(allLikes), 10),
+        first: allLikes.filter(function (e) { return e.ts; }).sort(function (a, b) { return a.ts - b.ts; })[0] || null
+      };
+      var commentWords = 0, longestComment = null, emojiMap = {};
+      comments.forEach(function (c) {
+        if (c.text) {
+          commentWords += c.text.split(/\s+/).filter(Boolean).length;
+          if (!longestComment || c.text.length > longestComment.text.length) longestComment = c;
+          var em = c.text.match(/\p{Extended_Pictographic}/gu);
+          if (em) em.forEach(function (x) { emojiMap[x] = (emojiMap[x] || 0) + 1; });
+        }
+      });
+      S.comments = {
+        total: comments.length, words: commentWords, longest: longestComment,
+        topOwners: topN(countByUser(comments), 5),
+        topEmoji: topN(emojiMap, 1)[0] || null
+      };
+      var ownTotal = posts.length + reels.length + stories.length;
+      var firstPost = posts.concat(reels).filter(function (e) { return e.ts; })
+        .sort(function (a, b) { return a.ts - b.ts; })[0] || null;
+      S.posted = {
+        posts: posts.length, reels: reels.length, stories: stories.length,
+        archived: archived.length, total: ownTotal, firstPost: firstPost,
+        profilePhotos: f(DATA.profilePhotos).length
+      };
+      S.watched = {
+        videos: videosWatched.length, postsViewed: postsViewed.length,
+        adsViewed: adsViewed.length, adsClicked: adsClicked.length,
+        suggested: suggested.length,
+        topWatched: topN(countByUser(videosWatched), 10),
+        topViewed: topN(countByUser(postsViewed), 10)
+      };
+      S.saved = { total: saved.length, top: topN(countByUser(saved), 5), collections: DATA.collections };
+      S.storyTaps = storyTaps;
+      S.searches = { total: searches.length, top: topN(countByUser(searches.map(function (s) { return { user: s.text }; })), 5) };
+      var deviceMap = {};
+      logins.forEach(function (l) {
+        var dev = deviceFromUA(l.ua);
+        if (dev) deviceMap[dev] = (deviceMap[dev] || 0) + 1;
+      });
+      S.logins = { total: logins.length, devices: topN(deviceMap, 5) };
+
+      /* ---- people (current snapshot, not year-filtered) ---- */
+      var followerSet = {}, followingSet = {};
+      DATA.followers.forEach(function (e) { if (e.user) followerSet[e.user.toLowerCase()] = e.user; });
+      DATA.following.forEach(function (e) { if (e.user) followingSet[e.user.toLowerCase()] = e.user; });
+      var mutuals = [], notBack = [], fans = [];
+      Object.keys(followingSet).forEach(function (k) {
+        if (followerSet[k]) mutuals.push(followingSet[k]); else notBack.push(followingSet[k]);
+      });
+      Object.keys(followerSet).forEach(function (k) {
+        if (!followingSet[k]) fans.push(followerSet[k]);
+      });
+      var oldestFollower = DATA.followers.filter(function (e) { return e.ts && e.user; })
+        .sort(function (a, b) { return a.ts - b.ts; })[0] || null;
+      var newestFollower = DATA.followers.filter(function (e) { return e.ts && e.user; })
+        .sort(function (a, b) { return b.ts - a.ts; })[0] || null;
+      S.people = {
+        followers: Object.keys(followerSet).length || DATA.followers.length,
+        following: Object.keys(followingSet).length || DATA.following.length,
+        mutuals: mutuals.sort(), notBack: notBack.sort(), fans: fans.sort(),
+        closeFriends: DATA.closeFriends.length, blocked: DATA.blocked.length,
+        pending: DATA.pendingRequests.length, unfollowed: DATA.recentlyUnfollowed.length,
+        oldestFollower: oldestFollower, newestFollower: newestFollower
+      };
+
+      /* ---- persona ---- */
+      var views = videosWatched.length + postsViewed.length;
+      var scores = [
+        { key: "lurker", score: views / Math.max(1, ownTotal * 40 + 200) },
+        { key: "chatterbox", score: msgSent / Math.max(1, events.length * 0.35) },
+        { key: "doubletap", score: allLikes.length / Math.max(1, events.length * 0.35) },
+        { key: "storyteller", score: stories.length / 120 },
+        { key: "creator", score: (posts.length + reels.length) / 80 },
+        { key: "collector", score: saved.length / 150 },
+        { key: "commenter", score: comments.length / 150 }
+      ].sort(function (a, b) { return b.score - a.score; });
+      S.personaKey = events.length ? scores[0].key : "lurker";
+      S.viewsTotal = views;
+      return S;
+    }
+
+    function personaText(S) {
+      var P = {
+        lurker: ["The Silent Scroller", "You watch far more than you post — " + fmt(S.viewsTotal) + " posts and videos seen, only " + fmt(S.posted.total) + " things posted. Instagram is your TV, and you’re fine with that."],
+        chatterbox: ["The Chatterbox", "For you, Instagram is basically a messaging app — " + fmt(S.messages.sent) + " messages sent across " + fmt(S.messages.chatCount) + " chats. The feed is just the waiting room."],
+        doubletap: ["The Double-Tapper", "Your thumb has a job and it does it well — " + fmt(S.likes.total) + " likes given. If it crossed your feed and made you smile, it got the heart."],
+        storyteller: ["The Storyteller", fmt(S.posted.stories) + " stories and counting. Your life, broadcast in 24-hour episodes — your followers never have to wonder what you’re up to."],
+        creator: ["The Creator", fmt(S.posted.posts + S.posted.reels) + " posts and reels published. You don’t just scroll the feed, you feed it."],
+        collector: ["The Collector", fmt(S.saved.total) + " posts saved for “later”. Recipes, workouts, ideas — your saved folder is a whole second Instagram."],
+        commenter: ["The Voice in the Comments", fmt(S.comments.total) + " comments written. You don’t just watch, you join the conversation."]
+      };
+      return P[S.personaKey] || P.lurker;
+    }
+    function timePersona(S) {
+      if (S.nightPct >= 25) return ["Certified Night Owl", S.nightPct + "% of everything you do on Instagram happens between midnight and 5 AM."];
+      if (S.morningPct >= 35) return ["Early Bird Scroller", S.morningPct + "% of your Instagram life happens before 11 AM. Coffee, then feed."];
+      if (S.eveningPct >= 45) return ["Evening Prime-Time", S.eveningPct + "% of your activity lands after 6 PM — Instagram is your evening show."];
+      return ["All-Day Grazer", "Your scrolling is spread across the whole day, peaking around " + fmtHour(S.peakHour) + "."];
+    }
+
+    /* ================================================================
+       Rendering — story deck
+       ================================================================ */
+    var slideIndex = 0, slideCount = 0;
+
+    function subStats(items) {
+      var inner = items.filter(Boolean).map(function (it) {
+        return '<div class="sub-stat"><div class="v">' + it[0] + '</div><div class="k">' + it[1] + "</div></div>";
+      }).join("");
+      return inner ? '<div class="sub-stats">' + inner + "</div>" : "";
+    }
+    function buildSlides(S) {
+      var slides = [];
+      var who = DATA.profile.username ? "@" + DATA.profile.username : (S.me || "You");
+      var period = S.year ? String(S.year) : "all time";
+      var joined = DATA.profile.joinedTs || S.firstTs;
+
+      slides.push({ cls: "g1", ghost: "WRAPPED", html:
+        '<div class="s-kicker">Instagram Wrapped · ' + esc(period) + "</div>" +
+        "<h3>" + esc(who) + ", this is your Instagram story in numbers.</h3>" +
+        '<p class="lead">' + fmt(S.totalActions) + " little moments counted — every like, view, message and post in your download.</p>" +
+        subStats([
+          joined ? [esc(fmtDate(joined)), DATA.profile.joinedTs ? "account created" : "first activity in this data"] : null,
+          [fmt(S.activeDays), "active days"],
+          [fmt(S.people.followers), "followers"]
+        ])
+      });
+
+      if (S.totalActions > 0) {
+        var days = S.estHours / 24;
+        var movies = Math.round(S.estHours / 2.5);
+        slides.push({ cls: "g2", ghost: "TIME", html:
+          '<div class="s-kicker">Time on Instagram</div>' +
+          '<div class="mega">≈ ' + fmt(Math.round(S.estHours)) + "<small> hours</small></div>" +
+          '<p class="lead">That’s about <strong>' + (days >= 1 ? days.toFixed(1) + " full days" : Math.round(S.estHours * 60) + " minutes") +
+          "</strong>" + (movies >= 2 ? " — or roughly " + fmt(movies) + " movies back to back." : ".") + "</p>" +
+          subStats([
+            [S.avgMinPerActiveDay + " min", "on a typical active day"],
+            [fmt(S.sessions), "separate sessions"],
+            S.busiestDay ? [esc(fmtDate(S.busiestDay.ts)), "your busiest day · " + fmt(S.busiestDay.count) + " actions"] : null,
+            [fmt(S.longestStreak) + (S.longestStreak === 1 ? " day" : " days"), "longest daily streak"]
+          ]) +
+          '<p class="fine">Estimated from your activity in this download — Instagram doesn’t include exact screen-time in the file. Your real number is in Instagram → Settings → Time spent.</p>'
+        });
+      }
+
+      if (S.totalActions > 0) {
+        var persona = personaText(S), tp = timePersona(S);
+        slides.push({ cls: "g3", ghost: "YOU", html:
+          '<div class="s-kicker">Your Instagram persona</div>' +
+          "<h3>" + esc(persona[0]) + "</h3>" +
+          '<p class="lead">' + esc(persona[1]) + "</p>" +
+          subStats([
+            [esc(fmtHour(S.peakHour)), "your peak hour"],
+            [esc(DAYS[S.peakDow]), "your most active day"],
+            [S.nightPct + "%", "of activity after midnight"]
+          ]) +
+          '<p class="fine"><strong>' + esc(tp[0]) + ".</strong> " + esc(tp[1]) + "</p>"
+        });
+      }
+
+      if (S.likes.total + S.comments.total > 0) {
+        var topLiked = S.likes.top[0];
+        slides.push({ cls: "g4", ghost: "LIKES", html:
+          '<div class="s-kicker">Likes &amp; comments</div>' +
+          '<div class="mega">' + fmt(S.likes.total) + "<small> likes given</small></div>" +
+          (topLiked
+            ? '<p class="lead">Nobody got more of your hearts than <strong>@' + esc(topLiked.name) + "</strong> — " + fmt(topLiked.count) + " likes.</p>"
+            : '<p class="lead">Hearts, distributed generously.</p>') +
+          subStats([
+            [fmt(S.likes.posts), "posts liked"],
+            [fmt(S.likes.stories), "stories liked"],
+            [fmt(S.comments.total), "comments written"],
+            S.comments.topEmoji ? [esc(S.comments.topEmoji.name) + " ×" + fmt(S.comments.topEmoji.count), "your most-used emoji in comments"] : null
+          ])
+        });
+      }
+
+      if (S.messages.total > 0) {
+        var topChat = S.messages.chats[0];
+        slides.push({ cls: "g5", ghost: "CHATS", html:
+          '<div class="s-kicker">Messages</div>' +
+          '<div class="mega">' + fmt(S.messages.sent || S.messages.total) + "<small> " + (S.messages.sent ? "messages sent" : "messages in your chats") + "</small></div>" +
+          (topChat
+            ? '<p class="lead">Your #1 chat is <strong>' + esc(topChat.title) + "</strong> — " + fmt(topChat.total) + " messages between you.</p>"
+            : "") +
+          subStats([
+            [fmt(S.messages.chatCount), "different chats"],
+            S.messages.wordsTyped ? [fmt(S.messages.wordsTyped), "words typed by you"] : null,
+            S.messages.typeSent.voice ? [fmt(S.messages.typeSent.voice), "voice notes sent"] : null,
+            S.messages.lateNightSent ? [fmt(S.messages.lateNightSent), "sent after midnight"] : null
+          ])
+        });
+      }
+
+      if (S.posted.total > 0) {
+        slides.push({ cls: "g6", ghost: "POSTED", html:
+          '<div class="s-kicker">You, on the record</div>' +
+          '<div class="mega">' + fmt(S.posted.total) + "<small> things posted</small></div>" +
+          '<p class="lead">' + fmt(S.posted.posts) + " posts, " + fmt(S.posted.reels) + " reels and " + fmt(S.posted.stories) + " stories" +
+          (S.posted.firstPost ? " — it all started on " + esc(fmtDate(S.posted.firstPost.ts)) + "." : ".") + "</p>" +
+          subStats([
+            [fmt(S.posted.posts), "feed posts"],
+            [fmt(S.posted.reels), "reels"],
+            [fmt(S.posted.stories), "stories"],
+            S.posted.archived ? [fmt(S.posted.archived), "archived posts"] : null
+          ])
+        });
+      }
+
+      if (S.watched.videos + S.watched.postsViewed > 0) {
+        var topWatched = S.watched.topWatched[0] || S.watched.topViewed[0];
+        slides.push({ cls: "g7", ghost: "WATCHED", html:
+          '<div class="s-kicker">The scroll</div>' +
+          '<div class="mega">' + fmt(S.watched.videos + S.watched.postsViewed) + "<small> posts &amp; videos seen</small></div>" +
+          (topWatched
+            ? '<p class="lead">The account that filled your feed most: <strong>@' + esc(topWatched.name) + "</strong> (" + fmt(topWatched.count) + " views).</p>"
+            : "") +
+          subStats([
+            [fmt(S.watched.videos), "videos watched"],
+            [fmt(S.watched.postsViewed), "posts viewed"],
+            S.watched.adsViewed ? [fmt(S.watched.adsViewed), "ads shown to you"] : null,
+            S.watched.adsClicked ? [fmt(S.watched.adsClicked), "ads you actually clicked"] : null
+          ])
+        });
+      }
+
+      if (S.people.followers + S.people.following > 0) {
+        slides.push({ cls: "g8", ghost: "PEOPLE", html:
+          '<div class="s-kicker">Your people</div>' +
+          '<div class="mega">' + fmt(S.people.followers) + "<small> followers</small></div>" +
+          '<p class="lead">You follow ' + fmt(S.people.following) + " accounts. " + fmt(S.people.mutuals.length) +
+          " of you follow each other" +
+          (S.people.notBack.length ? ", and " + fmt(S.people.notBack.length) + " don’t follow you back (names below, if you’re brave)." : ".") + "</p>" +
+          subStats([
+            [fmt(S.people.following), "you follow"],
+            [fmt(S.people.mutuals.length), "mutuals"],
+            [fmt(S.people.fans.length), "fans you don’t follow back"],
+            S.people.oldestFollower ? ["@" + esc(S.people.oldestFollower.user), "your earliest follower in this data · " + esc(fmtDate(S.people.oldestFollower.ts))] : null
+          ]) +
+          '<p class="fine">Follower counts are as of this download, whichever period you pick above.</p>'
+        });
+      }
+
+      slides.push({ cls: "g9", ghost: "★", html:
+        '<div class="s-kicker">The headline</div>' +
+        "<h3>" + esc(who) + " · " + esc(period) + "</h3>" +
+        subStats([
+          ["≈ " + fmt(Math.round(S.estHours)) + " hrs", "estimated time"],
+          [fmt(S.likes.total), "likes given"],
+          [fmt(S.messages.sent || S.messages.total), "messages"],
+          [fmt(S.posted.total), "posted"],
+          [fmt(S.watched.videos), "videos watched"],
+          [fmt(S.people.followers), "followers"]
+        ]) +
+        '<p class="lead" style="margin-top:20px">Tap <strong>Download summary card</strong> above to save this as a picture and share it.</p>'
+      });
+
+      return slides;
+    }
+
+    function renderDeck(S) {
+      var slides = buildSlides(S);
+      slideCount = slides.length;
+      slideIndex = 0;
+      $("slides").innerHTML = slides.map(function (s) {
+        return '<article class="slide ' + s.cls + '"><div class="ghost" aria-hidden="true">' + esc(s.ghost) + "</div>" + s.html + "</article>";
+      }).join("");
+      $("deckProgress").innerHTML = slides.map(function (_, i) {
+        return '<button type="button" data-slide="' + i + '" aria-label="Go to slide ' + (i + 1) + '"><i></i></button>';
+      }).join("");
+      Array.prototype.forEach.call($("deckProgress").children, function (btn) {
+        btn.addEventListener("click", function () { goSlide(+btn.getAttribute("data-slide")); });
+      });
+      goSlide(0);
+    }
+    function goSlide(i) {
+      slideIndex = Math.max(0, Math.min(slideCount - 1, i));
+      $("slides").style.transform = "translateX(-" + slideIndex * 100 + "%)";
+      Array.prototype.forEach.call($("deckProgress").children, function (btn, j) {
+        btn.classList.toggle("done", j <= slideIndex);
+      });
+      $("deckCount").textContent = (slideIndex + 1) + " / " + slideCount;
+      $("prevBtn").disabled = slideIndex === 0;
+      $("nextBtn").disabled = slideIndex === slideCount - 1;
+    }
+
+    /* ================================================================
+       Rendering — dashboard
+       ================================================================ */
+    function tile(value, label, note, accent) {
+      return '<div class="tile' + (accent ? " accent-" + accent : "") + '"><div class="v">' + value +
+        '</div><div class="k">' + label + "</div>" +
+        (note ? '<div class="note">' + note + "</div>" : "") + "</div>";
+    }
+    function barsHtml(items, labelEvery) {
+      var max = Math.max.apply(null, items.map(function (i) { return i.count; }).concat([1]));
+      var bars = items.map(function (it) {
+        var h = Math.max(2, Math.round((it.count / max) * 100));
+        return '<div class="bar' + (it.count === max && max > 0 ? " peak" : "") + '" style="height:' + h +
+          '%" title="' + esc(it.label) + ": " + fmt(it.count) + '"></div>';
+      }).join("");
+      var labels = items.map(function (it, i) {
+        return "<span>" + (i % (labelEvery || 1) === 0 ? esc(it.short || it.label) : "") + "</span>";
+      }).join("");
+      return '<div class="bars">' + bars + '</div><div class="bar-labels">' + labels + "</div>";
+    }
+    function rankList(items, unit, prefix) {
+      if (!items.length) return '<p class="empty-note">Nothing here in this data.</p>';
+      var max = items[0].count || 1;
+      return '<ol class="rank-list">' + items.map(function (it, i) {
+        return "<li><span class='rank-num'>" + (i + 1) + "</span><div class='rank-main'>" +
+          "<div class='rank-name'>" + esc((prefix || "") + it.name) + "</div>" +
+          "<div class='rank-bar'><i style='width:" + Math.max(3, Math.round((it.count / max) * 100)) + "%'></i></div></div>" +
+          "<span class='rank-val'>" + fmt(it.count) + (unit ? " " + unit : "") + "</span></li>";
+      }).join("") + "</ol>";
+    }
+    function chipsHtml(names, cap, id) {
+      if (!names.length) return '<p class="empty-note">None — clean slate.</p>';
+      var shown = names.slice(0, cap);
+      var html = '<div class="chips" id="' + id + '">' + shown.map(function (n) {
+        return '<span class="chip">@' + esc(n) + "</span>";
+      }).join("") + "</div>";
+      if (names.length > cap)
+        html += '<button class="btn btn-ghost show-more" type="button" data-expand="' + id + '" data-cap="' + cap + '">Show all ' + fmt(names.length) + "</button>";
+      return html;
+    }
+
+    function renderDash(S) {
+      var tiles = [];
+      tiles.push(tile("≈ " + fmt(Math.round(S.estHours)) + " hrs", "Estimated time on Instagram",
+        S.activeDays ? "≈ " + S.avgMinPerActiveDay + " min per active day" : "", "o"));
+      tiles.push(tile(fmt(S.activeDays), "Active days",
+        S.spanDays ? "out of " + fmt(S.spanDays) + " days in this data" : "", "p"));
+      tiles.push(tile(fmt(S.totalActions), "Total actions counted", "likes, views, messages, posts…", "v"));
+      tiles.push(tile(fmt(S.sessions), "Sessions", S.longestSessionMin ? "longest ≈ " + fmt(S.longestSessionMin) + " min" : "", "b"));
+      tiles.push(tile(fmt(S.likes.total), "Likes given",
+        fmt(S.likes.posts) + " posts · " + fmt(S.likes.stories) + " stories · " + fmt(S.likes.comments) + " comments", "p"));
+      tiles.push(tile(fmt(S.comments.total), "Comments written",
+        S.comments.words ? fmt(S.comments.words) + " words in total" : "", "o"));
+      tiles.push(tile(fmt(S.messages.sent || S.messages.total), S.messages.sent ? "Messages sent" : "Messages in chats",
+        fmt(S.messages.chatCount) + " chats" + (S.messages.got ? " · " + fmt(S.messages.got) + " received" : ""), "v"));
+      tiles.push(tile(fmt(S.posted.total), "Things posted",
+        fmt(S.posted.posts) + " posts · " + fmt(S.posted.reels) + " reels · " + fmt(S.posted.stories) + " stories", "b"));
+      tiles.push(tile(fmt(S.watched.videos), "Videos watched", fmt(S.watched.postsViewed) + " posts viewed", "o"));
+      tiles.push(tile(fmt(S.saved.total), "Posts saved", S.saved.collections ? fmt(S.saved.collections) + " collections" : "", "p"));
+      tiles.push(tile(fmt(S.people.followers), "Followers", "you follow " + fmt(S.people.following), "v"));
+      tiles.push(tile(fmt(S.people.mutuals.length), "Mutual follows",
+        fmt(S.people.notBack.length) + " don’t follow back", "b"));
+      if (S.watched.adsViewed) tiles.push(tile(fmt(S.watched.adsViewed), "Ads shown to you",
+        S.watched.adsClicked ? fmt(S.watched.adsClicked) + " clicked (" + pct(S.watched.adsClicked, S.watched.adsViewed) + "%)" : "", "o"));
+      if (S.logins.total) tiles.push(tile(fmt(S.logins.total), "Logins recorded",
+        S.logins.devices[0] ? "mostly " + esc(S.logins.devices[0].name) : "", "p"));
+      if (S.searches.total) tiles.push(tile(fmt(S.searches.total), "Searches", "", "v"));
+      if (S.storyTaps) tiles.push(tile(fmt(S.storyTaps), "Story polls, quizzes & taps", "", "b"));
+
+      var hourItems = S.hourHist.map(function (c, h) {
+        return { label: fmtHour(h), short: h % 3 === 0 ? fmtHour(h).replace(" ", "") : "", count: c };
+      });
+      var dowOrder = [1, 2, 3, 4, 5, 6, 0];
+      var dowItems = dowOrder.map(function (d) {
+        return { label: DAYS[d], short: DAYS[d].slice(0, 3), count: S.dowHist[d] };
+      });
+
+      var heatMax = 1;
+      S.heat.forEach(function (row) { row.forEach(function (c) { if (c > heatMax) heatMax = c; }); });
+      var heatHtml = '<div class="heat">';
+      dowOrder.forEach(function (d) {
+        heatHtml += '<span class="h-lbl">' + DAYS[d].slice(0, 3) + "</span>";
+        for (var h = 0; h < 24; h++) {
+          var c = S.heat[d][h];
+          var op = c === 0 ? 0.06 : 0.15 + 0.85 * Math.sqrt(c / heatMax);
+          heatHtml += '<span class="cell" style="opacity:' + op.toFixed(2) + '" title="' +
+            DAYS[d] + " " + fmtHour(h) + ": " + fmt(c) + '"></span>';
+        }
+      });
+      heatHtml += '</div><div class="heat-hours"><span></span>' +
+        Array.from({ length: 24 }, function (_, h) { return "<span>" + (h % 6 === 0 ? fmtHour(h).replace(" ", "") : "") + "</span>"; }).join("") +
+        "</div>";
+
+      var facts = [];
+      if (S.busiestDay) facts.push("Your busiest day ever was <b>" + esc(fmtDate(S.busiestDay.ts)) + "</b> — <b>" + fmt(S.busiestDay.count) + " actions</b> in one day.");
+      if (S.longestStreak > 1) facts.push("Longest streak: <b>" + fmt(S.longestStreak) + " days in a row</b> on Instagram.");
+      if (S.likes.first && S.likes.first.user) facts.push("The first like in this data went to <b>@" + esc(S.likes.first.user) + "</b> on " + esc(fmtDate(S.likes.first.ts)) + ".");
+      if (S.posted.firstPost) facts.push("Your first post in this data: <b>" + esc(fmtDate(S.posted.firstPost.ts)) + "</b>" +
+        (S.posted.firstPost.caption ? " — “" + esc(S.posted.firstPost.caption.slice(0, 90)) + "”" : "") + ".");
+      if (S.messages.longestMsg) facts.push("Your longest message was <b>" + fmt(S.messages.longestMsg.text.length) + " characters</b> in the chat with <b>" + esc(S.messages.longestMsg.chat) + "</b>.");
+      if (S.messages.wordsTyped) facts.push("You typed about <b>" + fmt(S.messages.wordsTyped) + " words</b> in DMs — roughly a " +
+        Math.max(1, Math.round(S.messages.wordsTyped / 70000 * 10) / 10) + "× novel’s worth (a novel ≈ 70,000 words).");
+      if (S.messages.reactionsGot) facts.push("Your messages collected <b>" + fmt(S.messages.reactionsGot) + " reactions</b>.");
+      if (S.people.oldestFollower) facts.push("<b>@" + esc(S.people.oldestFollower.user) + "</b> is the earliest follower still with you, since " + esc(fmtDate(S.people.oldestFollower.ts)) + ".");
+      if (S.bestMonth && S.bestMonth.count) facts.push("Your most active month: <b>" + esc(S.bestMonth.label) + "</b> with " + fmt(S.bestMonth.count) + " actions.");
+      if (S.watched.adsViewed && S.watched.adsClicked === 0) facts.push("Instagram showed you <b>" + fmt(S.watched.adsViewed) + " ads</b> and you clicked <b>zero</b>. Advertisers hate this one trick.");
+      if (DATA.mediaFiles) facts.push("Your download also carried <b>" + fmt(DATA.mediaFiles) + " photo/video files</b> — your whole camera roll, basically.");
+
+      var chatRank = S.messages.chats.slice(0, 10).map(function (c) {
+        return { name: c.title + (c.people > 2 ? " (group)" : ""), count: c.total };
+      });
+
+      $("dash").innerHTML =
+        '<div class="tiles">' + tiles.join("") + "</div>" +
+        '<div class="panels">' +
+          '<div class="panel"><h4>When you scroll</h4><p class="p-sub">Actions by hour of day — peak at ' + esc(fmtHour(S.peakHour)) + "</p>" + barsHtml(hourItems, 1) + "</div>" +
+          '<div class="panel"><h4>Your week</h4><p class="p-sub">Actions by day — ' + esc(DAYS[S.peakDow]) + " is your biggest</p>" + barsHtml(dowItems, 1) + "</div>" +
+          (S.months.length > 1
+            ? '<div class="panel wide"><h4>Activity over time</h4><p class="p-sub">Actions per month' + (S.bestMonth ? " — biggest month " + esc(S.bestMonth.label) : "") + "</p>" +
+              barsHtml(S.months.map(function (m) { return { label: m.label, short: m.label, count: m.count }; }),
+                S.months.length > 24 ? 6 : S.months.length > 12 ? 3 : 1) + "</div>"
+            : "") +
+          '<div class="panel wide"><h4>Your weekly rhythm</h4><p class="p-sub">Darker = more active. Hover or tap a square for the count.</p>' + heatHtml + "</div>" +
+          '<div class="panel"><h4>Top chats</h4><p class="p-sub">By total messages in the conversation</p>' + rankList(chatRank, "msgs") + "</div>" +
+          '<div class="panel"><h4>Most liked by you</h4><p class="p-sub">Accounts whose posts, comments and stories you liked</p>' + rankList(S.likes.top, "likes", "@") + "</div>" +
+          '<div class="panel"><h4>Most watched</h4><p class="p-sub">Accounts whose videos you watched most</p>' + rankList(S.watched.topWatched.length ? S.watched.topWatched : S.watched.topViewed, "views", "@") + "</div>" +
+          '<div class="panel"><h4>Fun facts</h4><p class="p-sub">The bits worth screenshotting</p>' +
+            (facts.length ? '<ul class="facts">' + facts.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>"
+                          : '<p class="empty-note">Not enough data for fun facts yet.</p>') + "</div>" +
+          '<div class="panel"><h4>Don’t follow you back (' + fmt(S.people.notBack.length) + ')</h4><p class="p-sub">You follow them; they don’t follow you. No judgement.</p>' +
+            chipsHtml(S.people.notBack, 40, "notBackChips") + "</div>" +
+          '<div class="panel"><h4>Fans you don’t follow back (' + fmt(S.people.fans.length) + ')</h4><p class="p-sub">They follow you; you don’t follow them.</p>' +
+            chipsHtml(S.people.fans, 40, "fansChips") + "</div>" +
+        "</div>";
+
+      Array.prototype.forEach.call(document.querySelectorAll("[data-expand]"), function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-expand");
+          var names = id === "notBackChips" ? S.people.notBack : S.people.fans;
+          $(id).innerHTML = names.slice(0, 600).map(function (n) {
+            return '<span class="chip">@' + esc(n) + "</span>";
+          }).join("") + (names.length > 600 ? '<span class="chip">+ ' + fmt(names.length - 600) + " more</span>" : "");
+          btn.remove();
+        });
+      });
+    }
+
+    /* ================================================================
+       Page wiring
+       ================================================================ */
+    var currentStats = null;
+
+    function toast(msg) {
+      var t = $("toast");
+      t.textContent = msg;
+      t.classList.add("on");
+      setTimeout(function () { t.classList.remove("on"); }, 3200);
+    }
+
+    function foundChips() {
+      var cats = [
+        ["Followers & following", DATA.followers.length + DATA.following.length],
+        ["Likes", DATA.likedPosts.length + DATA.likedComments.length + DATA.storyLikes.length],
+        ["Comments", DATA.comments.length],
+        ["Messages", Object.keys(DATA.threads).length],
+        ["Posts, reels & stories", DATA.posts.length + DATA.reels.length + DATA.stories.length],
+        ["Watched & viewed", DATA.videosWatched.length + DATA.postsViewed.length],
+        ["Saved posts", DATA.saved.length],
+        ["Logins", DATA.logins.length]
+      ];
+      $("foundRow").innerHTML = cats.map(function (c) {
+        return '<span class="found-chip ' + (c[1] > 0 ? "ok" : "miss") + '">' + esc(c[0]) + "</span>";
+      }).join("");
+      return cats;
+    }
+
+    function availableYears() {
+      var years = {};
+      function scan(arr) {
+        arr.forEach(function (e) { if (e.ts) years[new Date(e.ts * 1000).getFullYear()] = 1; });
+      }
+      scan(DATA.likedPosts); scan(DATA.comments); scan(DATA.posts); scan(DATA.stories);
+      scan(DATA.videosWatched); scan(DATA.postsViewed); scan(DATA.saved);
+      Object.keys(DATA.threads).forEach(function (k) { scan(DATA.threads[k].messages); });
+      return Object.keys(years).map(Number).sort(function (a, b) { return b - a; });
+    }
+
+    function render(year) {
+      var S = computeStats(year);
+      currentStats = S;
+      var who = DATA.profile.username ? "@" + DATA.profile.username : (DATA.profile.name || S.me || "");
+      $("resTitle").textContent = "Your Wrapped" + (year ? " · " + year : "");
+      $("resWho").textContent =
+        (who ? who + " · " : "") +
+        fmt(S.totalActions) + " actions counted from " + fmt(DATA.filesRead) + " data files (" + DATA.format + " download)" +
+        (S.firstTs ? " · " + fmtDate(S.firstTs) + " → " + fmtDate(S.lastTs) : "");
+      $("dashSub").textContent = year
+        ? "Showing " + year + " only. Follower numbers are as of your download."
+        : "Everything in your download, all time.";
+      renderDeck(S);
+      renderDash(S);
+      var missingViews = DATA.videosWatched.length + DATA.postsViewed.length === 0;
+      $("footNote").innerHTML =
+        "<strong>How the time estimate works:</strong> Instagram’s download doesn’t contain exact screen-time, " +
+        "so each action (like, view, message…) is credited with the time until your next action, capped at 4 minutes — " +
+        "long gaps mean you’d left the app, so they don’t count. " +
+        (missingViews
+          ? "<strong>Heads up:</strong> your download has no “watched/viewed” history, so the estimate only counts likes, messages and posts and will read low. Re-download with <b>All available information</b> for the full picture. "
+          : "") +
+        (DATA.approxHtml
+          ? "Your download was in HTML format, so some numbers are approximate — JSON gives exact counts. "
+          : "") +
+        "For exact screen-time: Instagram → Settings → Time spent, or your phone’s Digital Wellbeing / Screen Time. " +
+        "Nothing from your file was uploaded anywhere; it was all counted on this device.";
+    }
+
+    function onDataReady() {
+      hideProgress();
+      var cats = foundChips();
+      var years = availableYears();
+      var sel = $("yearSelect");
+      sel.innerHTML = '<option value="">All time</option>' + years.map(function (y) {
+        return '<option value="' + y + '">' + y + "</option>";
+      }).join("");
+      sel.style.display = years.length > 1 ? "" : "none";
+      $("uploadView").style.display = "none";
+      $("results").classList.add("on");
+      render(0);
+      window.scrollTo({ top: 0 });
+      var missing = cats.filter(function (c) { return c[1] === 0; }).length;
+      toast(missing === 0
+        ? "Your Wrapped is ready — swipe through it!"
+        : "Your Wrapped is ready (" + missing + " categor" + (missing === 1 ? "y" : "ies") + " missing from the download)");
+    }
+
+    function summaryText(S) {
+      var who = DATA.profile.username ? "@" + DATA.profile.username : "My";
+      var persona = personaText(S);
+      var lines = [
+        "📸 " + who + " Instagram Wrapped" + (S.year ? " " + S.year : " (all time)"),
+        "⏱ ≈ " + fmt(Math.round(S.estHours)) + " hours on Instagram (" + S.avgMinPerActiveDay + " min/active day, " + fmt(S.activeDays) + " active days)",
+        "🏷 Persona: " + persona[0] + " · peak hour " + fmtHour(S.peakHour),
+        "❤️ " + fmt(S.likes.total) + " likes given" + (S.likes.top[0] ? " (most: @" + S.likes.top[0].name + ")" : ""),
+        "💬 " + fmt(S.messages.sent || S.messages.total) + " messages" + (S.messages.chats[0] ? " (top chat: " + S.messages.chats[0].title + ")" : ""),
+        "📷 " + fmt(S.posted.total) + " posted · 🎬 " + fmt(S.watched.videos) + " videos watched",
+        "👥 " + fmt(S.people.followers) + " followers · following " + fmt(S.people.following)
+      ];
+      return lines.join("\n");
+    }
+
+    function downloadCard(S) {
+      var W = 1080, H = 1350;
+      var canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext("2d");
+      var grad = ctx.createLinearGradient(0, H, W, 0);
+      grad.addColorStop(0, "#feda75"); grad.addColorStop(0.28, "#fa7e1e");
+      grad.addColorStop(0.55, "#d62976"); grad.addColorStop(0.8, "#962fbf");
+      grad.addColorStop(1, "#4f5bd5");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.textBaseline = "top";
+      var who = DATA.profile.username ? "@" + DATA.profile.username : "My Instagram";
+      ctx.font = "600 34px Archivo, sans-serif";
+      ctx.globalAlpha = 0.9;
+      ctx.fillText("INSTAGRAM WRAPPED" + (S.year ? " · " + S.year : ""), 72, 72);
+      ctx.globalAlpha = 1;
+      ctx.font = "850 84px Archivo, sans-serif";
+      ctx.fillText(who, 72, 122);
+      ctx.font = "700 40px Archivo, sans-serif";
+      ctx.globalAlpha = 0.95;
+      ctx.fillText(personaText(S)[0] + " · peak hour " + fmtHour(S.peakHour), 72, 228);
+      ctx.globalAlpha = 1;
+
+      var rows = [
+        ["≈ " + fmt(Math.round(S.estHours)) + " hrs", "estimated time on Instagram"],
+        [fmt(S.likes.total), "likes given" + (S.likes.top[0] ? " · most @" + S.likes.top[0].name : "")],
+        [fmt(S.messages.sent || S.messages.total), "messages" + (S.messages.chats[0] ? " · top chat " + S.messages.chats[0].title : "")],
+        [fmt(S.posted.total), "posts, reels & stories"],
+        [fmt(S.watched.videos), "videos watched"],
+        [fmt(S.people.followers), "followers"]
+      ];
+      var y = 360;
+      rows.forEach(function (r) {
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        roundRect(ctx, 72, y, W - 144, 128, 28);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "850 62px Archivo, sans-serif";
+        ctx.fillText(r[0], 108, y + 16);
+        ctx.font = "500 32px Archivo, sans-serif";
+        ctx.globalAlpha = 0.92;
+        ctx.fillText(truncate(ctx, r[1], W - 220), 108, y + 84);
+        ctx.globalAlpha = 1;
+        y += 152;
+      });
+      ctx.font = "500 28px Archivo, sans-serif";
+      ctx.globalAlpha = 0.85;
+      ctx.fillText("Made from my own Instagram data download", 72, H - 72);
+      ctx.globalAlpha = 1;
+
+      canvas.toBlob(function (blob) {
+        if (!blob) { toast("Couldn’t create the image on this browser."); return; }
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "instagram-wrapped.png";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+        toast("Summary card downloaded — share it anywhere.");
+      }, "image/png");
+    }
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function truncate(ctx, text, maxWidth) {
+      if (ctx.measureText(text).width <= maxWidth) return text;
+      while (text.length > 1 && ctx.measureText(text + "…").width > maxWidth)
+        text = text.slice(0, -1);
+      return text + "…";
+    }
+
+    /* ---------------- events ---------------- */
+    /* The buttons ARE the file inputs (invisible input over its label), so
+       no programmatic .click() is needed — that is what failed on phones.
+       Folder picking doesn't exist on touch devices; hide that dead end. */
+    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)
+      $("pickFolderBtn").style.display = "none";
+    $("fileInput").addEventListener("change", function (e) { ingestFiles(e.target.files); e.target.value = ""; });
+    $("folderInput").addEventListener("change", function (e) { ingestFiles(e.target.files); e.target.value = ""; });
+
+    var dz = $("dropzone");
+    /* Tapping anywhere in the dropzone opens the picker too (big target on
+       phones); taps on the buttons themselves already hit the real input. */
+    dz.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("label, input")) return;
+      $("fileInput").click();
+    });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add("drag"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove("drag"); });
+    });
+    dz.addEventListener("drop", function (e) {
+      if (e.dataTransfer && e.dataTransfer.files.length) ingestFiles(e.dataTransfer.files);
+    });
+    document.addEventListener("dragover", function (e) { e.preventDefault(); });
+    document.addEventListener("drop", function (e) { e.preventDefault(); });
+
+    $("prevBtn").addEventListener("click", function () { goSlide(slideIndex - 1); });
+    $("nextBtn").addEventListener("click", function () { goSlide(slideIndex + 1); });
+    $("tapPrev").addEventListener("click", function () { goSlide(slideIndex - 1); });
+    $("tapNext").addEventListener("click", function () { goSlide(slideIndex + 1); });
+    document.addEventListener("keydown", function (e) {
+      if (!$("results").classList.contains("on")) return;
+      if (e.key === "ArrowRight") goSlide(slideIndex + 1);
+      if (e.key === "ArrowLeft") goSlide(slideIndex - 1);
+    });
+    var touchX = null;
+    $("deck").addEventListener("touchstart", function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+    $("deck").addEventListener("touchend", function (e) {
+      if (touchX === null) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 48) goSlide(slideIndex + (dx < 0 ? 1 : -1));
+      touchX = null;
+    }, { passive: true });
+
+    $("yearSelect").addEventListener("change", function (e) {
+      render(e.target.value ? +e.target.value : 0);
+    });
+    $("downloadCardBtn").addEventListener("click", function () {
+      if (currentStats) downloadCard(currentStats);
+    });
+    $("copyBtn").addEventListener("click", function () {
+      if (!currentStats) return;
+      var text = summaryText(currentStats);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          function () { toast("Summary copied — paste it anywhere."); },
+          function () { toast("Copy didn’t work in this browser."); }
+        );
+      } else toast("Copy isn’t available in this browser.");
+    });
+    $("resetBtn").addEventListener("click", function () {
+      DATA = null; currentStats = null;
+      $("results").classList.remove("on");
+      $("uploadView").style.display = "";
+      clearError(); hideProgress();
+      window.scrollTo({ top: 0 });
+    });
+    </script>
+  </body>
+</html>
